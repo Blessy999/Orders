@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management - Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 13px;
+        }
+        
+        .orders-list {
+            margin-top: 15px;
+        }
+        
+        .order-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .order-item h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Order Management System</h1>
+            <p>Test Interface for API Operations</p>
+        </div>
+        
+        <div class="content">
+            <!-- Create Order Section -->
+            <div class="section">
+                <h2>Create New Order</h2>
+                <form id="createOrderForm">
+                    <div class="form-group">
+                        <label>Customer Name:</label>
+                        <input type="text" id="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Item Name:</label>
+                        <input type="text" id="itemName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity:</label>
+                        <input type="number" id="itemQuantity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price:</label>
+                        <input type="number" id="itemPrice" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Amount:</label>
+                        <input type="number" id="totalAmount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="orderStatus">
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <button type="submit">Create Order</button>
+                </form>
+                <div class="response" id="createResponse"></div>
+            </div>
+            
+            <!-- Get All Orders Section -->
+            <div class="section">
+                <h2>All Orders</h2>
+                <div class="btn-group">
+                    <button onclick="getAllOrders()">Refresh Orders</button>
+                </div>
+                <div class="orders-list" id="ordersList"></div>
+            </div>
+            
+            <!-- Get Order by ID Section -->
+            <div class="section">
+                <h2>Get Order by ID</h2>
+                <div class="form-group">
+                    <label>Order ID:</label>
+                    <input type="number" id="getOrderId" min="1">
+                </div>
+                <button onclick="getOrderById()">Get Order</button>
+                <div class="response" id="getResponse"></div>
+            </div>
+            
+            <!-- Update Order Section -->
+            <div class="section">
+                <h2>Update Order</h2>
+                <div class="form-group">
+                    <label>Order ID to Update:</label>
+                    <input type="number" id="updateOrderId" min="1">
+                </div>
+                <div class="form-group">
+                    <label>New Status:</label>
+                    <select id="updateStatus">
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <button onclick="updateOrder()">Update Order</button>
+                <div class="response" id="updateResponse"></div>
+            </div>
+            
+            <!-- Delete Order Section -->
+            <div class="section">
+                <h2>Delete Order</h2>
+                <div class="form-group">
+                    <label>Order ID to Delete:</label>
+                    <input type="number" id="deleteOrderId" min="1">
+                </div>
+                <button onclick="deleteOrder()">Delete Order</button>
+                <div class="response" id="deleteResponse"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'https://island-bramble.glitch.me/test/orders';
+        
+        // Create Order
+        document.getElementById('createOrderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const orderData = {
+                customerName: document.getElementById('customerName').value,
+                items: [{
+                    name: document.getElementById('itemName').value,
+                    quantity: parseInt(document.getElementById('itemQuantity').value),
+                    price: parseFloat(document.getElementById('itemPrice').value)
+                }],
+                totalAmount: parseFloat(document.getElementById('totalAmount').value),
+                status: document.getElementById('orderStatus').value
+            };
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const data = await response.json();
+                document.getElementById('createResponse').innerHTML = 
+                    `<pre class="success">${JSON.stringify(data, null, 2)}</pre>`;
+                
+                // Clear form
+                e.target.reset();
+                
+                // Refresh orders list
+                getAllOrders();
+            } catch (error) {
+                document.getElementById('createResponse').innerHTML = 
+                    `<pre class="error">Error: ${error.message}</pre>`;
+            }
+        });
+        
+        // Get All Orders
+        async function getAllOrders() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                const ordersList = document.getElementById('ordersList');
+                
+                if (data.data && data.data.length > 0) {
+                    ordersList.innerHTML = data.data.map(order => `
+                        <div class="order-item">
+                            <h4>Order #${order.id} - ${order.customerName}</h4>
+                            <p><strong>Status:</strong> ${order.status}</p>
+                            <p><strong>Total:</strong> $${order.totalAmount.toFixed(2)}</p>
+                            <p><strong>Items:</strong> ${order.items.map(i => 
+                                `${i.name} (x${i.quantity})`).join(', ')}</p>
+                            <p><strong>Created:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    ordersList.innerHTML = '<p>No orders found</p>';
+                }
+            } catch (error) {
+                document.getElementById('ordersList').innerHTML = 
+                    `<pre class="error">Error: ${error.message}</pre>`;
+            }
+        }
+        
+        // Get Order by ID
+        async function getOrderById() {
+            const id = document.getElementById('getOrderId').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const data = await response.json();
+                document.getElementById('getResponse').innerHTML = 
+                    `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('getResponse').innerHTML = 
+                    `<pre class="error">Error: ${error.message}</pre>`;
+            }
+        }
+        
+        // Update Order
+        async function updateOrder() {
+            const id = document.getElementById('updateOrderId').value;
+            const status = document.getElementById('updateStatus').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                
+                const data = await response.json();
+                document.getElementById('updateResponse').innerHTML = 
+                    `<pre class="success">${JSON.stringify(data, null, 2)}</pre>`;
+                
+                getAllOrders();
+            } catch (error) {
+                document.getElementById('updateResponse').innerHTML = 
+                    `<pre class="error">Error: ${error.message}</pre>`;
+            }
+        }
+        
+        // Delete Order
+        async function deleteOrder() {
+            const id = document.getElementById('deleteOrderId').value;
+            
+            if (!confirm(`Are you sure you want to delete order #${id}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                document.getElementById('deleteResponse').innerHTML = 
+                    `<pre class="success">${JSON.stringify(data, null, 2)}</pre>`;
+                
+                getAllOrders();
+            } catch (error) {
+                document.getElementById('deleteResponse').innerHTML = 
+                    `<pre class="error">Error: ${error.message}</pre>`;
+            }
+        }
+        
+        // Load orders on page load
+        getAllOrders();
+    </script>
+</body>
+</html>
